@@ -1,0 +1,7 @@
+Title,URL,Username,Password,Notes,OTPAuth
+identity.alza.cz (test@gmail..com),https://identity.alza.cz/,test@gmail..com,this_is_the_password,,
+dev.test.hu (test),https://dev.test.hu/,csumpa,this_is_the_password,,
+dev.test.hu (test),https://dev.test.hu/,dbroot,this_is_the_password,,
+anime.to (test@gmail..com),https://anime.com/,test@gmail..com,this_is_the_password,,
+login.com (test@gmail..com),https://login.com/,test@gmail..com,this_is_the_password,,
+something.com (test@gmail..com),https://something.com/,test@gmail..com,this_is_the_password,,
