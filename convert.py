@@ -1,6 +1,6 @@
 """
 Apple Passwords CSV → Bitwarden CSV Converter
-Usage: python apple_to_bitwarden.py input.csv output.csv
+Usage: python convert.py input.csv output.csv
 """
 
 import csv
@@ -64,6 +64,4 @@ def main():
  
 if __name__ == "__main__":
     main()
-
-# To use this run 
-# python3 convert.py apple_export.csv formatted_export.csv
+    
