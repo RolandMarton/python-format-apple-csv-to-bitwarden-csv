@@ -1,7 +1,7 @@
 # Password exports stay out; only the two made-up samples are kept.
 *.csv
-!/apple_export.csv
-!/bitwarden_export.csv
+!/sample_apple_export.csv
+!/sample_bitwarden_export.csv
 
 .DS_Store
 __pycache__/
