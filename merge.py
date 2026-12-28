@@ -3,7 +3,9 @@ Bitwarden CSV Deduplicator / Merger
 
 Duplicate detection key: type + login_uri + login_username + login_password
 If duplicates exist, prefer the entry whose name does NOT contain an email address.
-Only one entry survives per duplicate group.
+Only one entry survives per duplicate group, and it takes over what the others alone held: their notes, custom fields,
+folder, favorite mark and one-time code. Two entries with DIFFERENT one-time codes are both kept: one of the codes is wrong,
+and only you can tell which.
 
 Usage:
   python merge.py <input.csv>
@@ -62,8 +64,39 @@ def pick_winner(entries: list) -> dict:
     return without_email[0] if without_email else entries[0]
 
 
-def merge(input_path: str, output_path: str) -> tuple[int, int]:
-    """Returns (original_count, written_count)."""
+def split_by_code(entries: list) -> list:
+    """One group for each different one-time code; entries without a code join the first group."""
+    codes: dict[str, list] = {}
+    for entry in entries:
+        code = (entry.get("login_totp") or "").strip()
+        if code:
+            codes.setdefault(code, []).append(entry)
+    if len(codes) < 2:
+        return [entries]
+    groups = list(codes.values())
+    groups[0].extend(e for e in entries if not (e.get("login_totp") or "").strip())
+    return groups
+
+
+def keep_everything(winner: dict, entries: list) -> dict:
+    """The winner, with what only the other entries held."""
+    kept = dict(winner)
+    others = [e for e in entries if e is not winner]
+    for field in ("notes", "fields"):
+        texts = []
+        for entry in [winner, *others]:
+            text = (entry.get(field) or "").strip()
+            if text and text not in texts:
+                texts.append(text)
+        kept[field] = "\n".join(texts)
+    for field in ("folder", "favorite", "reprompt", "login_totp"):
+        values = [(e.get(field) or "").strip() for e in [winner, *others]]
+        kept[field] = next((v for v in values if v not in ("", "0")), values[0])
+    return kept
+
+
+def merge(input_path: str, output_path: str) -> tuple[int, int, int]:
+    """Returns (original_count, written_count, logins kept more than once because their one-time codes differ)."""
     rows = []
     with open(input_path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -76,7 +109,12 @@ def merge(input_path: str, output_path: str) -> tuple[int, int]:
         key = dedup_key(row)
         groups.setdefault(key, []).append(row)
 
-    winners = [pick_winner(group) for group in groups.values()]
+    winners = []
+    differing = 0
+    for group in groups.values():
+        parts = split_by_code(group)
+        differing += len(parts) > 1
+        winners.extend(keep_everything(pick_winner(part), part) for part in parts)
 
     with open(output_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=BITWARDEN_FIELDS, extrasaction="ignore")
@@ -84,7 +122,7 @@ def merge(input_path: str, output_path: str) -> tuple[int, int]:
         for row in winners:
             writer.writerow(row)
 
-    return len(rows), len(winners)
+    return len(rows), len(winners), differing
 
 
 def main():
@@ -105,9 +143,11 @@ def main():
         print(f"Warning: '{desired_output}' already exists — saving to '{output_path}' instead.")
 
     try:
-        original, written = merge(input_path, output_path)
+        original, written, differing = merge(input_path, output_path)
         removed = original - written
         print(f"Done: {original} entries -> {written} kept, {removed} duplicate(s) removed -> {output_path}")
+        if differing:
+            print(f"Look at {differing} login(s) by hand: the same password, but different one-time codes. All of them are kept.")
     except FileNotFoundError:
         print(f"Error: file not found: {input_path}")
         sys.exit(1)
