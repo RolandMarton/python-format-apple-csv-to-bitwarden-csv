@@ -29,7 +29,8 @@ In Bitwarden choose **Bitwarden (csv)** as the file format. Their own guide: [Im
 **Every one of these CSV files holds all your passwords in plain, readable text.** So:
 
 1. Look into Bitwarden and see that everything arrived.
-2. Delete the Apple export and every file the scripts made, then empty the trash.
-3. Keep your real files out of this folder, so that no `git add` ever picks them up. The two CSV files that are here hold made-up entries, only to show the columns.
+2. **Check the one-time codes by themselves.** The script hands them over exactly as Apple wrote them. For each login that has one, compare the six digits in Bitwarden with those in Apple Passwords before you delete anything there.
+3. Delete the Apple export and every file the scripts made, then empty the trash.
+4. Keep your real files out of this folder, so that no `git add` ever picks them up. The two CSV files that are here hold made-up entries, only to show the columns.
 
 One small thing: spaces at the start or the end of a password are cut off. If yours has one, fix it by hand.
