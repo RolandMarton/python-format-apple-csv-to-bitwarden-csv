@@ -20,7 +20,7 @@ Too many copies of the same login? Then one more step:
 python3 merge.py ~/for_bitwarden.csv ~/for_bitwarden_clean.csv
 ```
 
-Two entries are the same when the address, the user name and the password all match. One of them stays, if possible the one without an email address in its name. `merge.py` never writes over a file: it adds `_1`, `_2` to the name instead.
+Two entries are the same when the address, the user name and the password all match. One of them stays, if possible the one without an email address in its name. It takes over the notes, custom fields, folder and one-time code that only the others had. If two of them carry different one-time codes, both stay and the script says so: look at those by hand. `merge.py` never writes over a file: it adds `_1`, `_2` to the name instead.
 
 In Bitwarden choose **Bitwarden (csv)** as the file format. Their own guide: [Import data](https://bitwarden.com/help/import-data/).
 
